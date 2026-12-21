@@ -40,7 +40,18 @@ a{color:var(--acc)}
 .lchip{font-size:12.5px;font-weight:700;border-radius:999px;padding:1px 10px;background:#eef2ff;color:#3730a3;border:1px solid #c7d2fe}
 .arr{color:var(--mute)}
 .involved{margin:18px 0 8px;border:1px solid #dbeafe;background:#f8fbff;border-radius:12px;padding:12px 16px}
-.involved h3{margin:0 0 6px;font-size:17px}
+.involved{padding:0}
+.involved>summary{cursor:pointer;list-style:none;display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 12px;padding:10px 16px;border-radius:12px}
+.involved>summary::-webkit-details-marker{display:none}
+.involved>summary::after{content:"הצג פירוט ▾";margin-inline-start:auto;font-size:13px;font-weight:700;color:var(--acc);border:1px solid #bfdbfe;background:#fff;border-radius:999px;padding:2px 12px;white-space:nowrap}
+.involved[open]>summary::after{content:"הסתר ▴"}
+.involved>summary:hover{background:#eef4ff}
+.involved>summary:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.involved .sum-t{font-weight:700;font-size:15px;color:var(--acc)}
+.involved .sum-c{font-size:12.5px;color:var(--mute)}
+.involved[open]>summary{border-bottom:1px dashed #dbeafe;border-radius:12px 12px 0 0}
+.involved>.grp,.involved>.note{margin-inline:16px}
+.involved>.note{margin-bottom:12px}
 .grp{padding:6px 0;border-top:1px dashed #dbeafe}
 .grp:first-of-type{border-top:0}
 .grp h4{margin:0 0 4px;font-size:14px}

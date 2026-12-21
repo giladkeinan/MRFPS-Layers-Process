@@ -59,16 +59,19 @@
   function involved(s) {
     const comps = s.eng.filter((x) => x.startsWith("component/")), engs = s.eng.filter((x) => !x.startsWith("component/"));
     const grp = (cls, icon, title, sub, html) => html ? `<div class="grp ${cls}"><h4><span aria-hidden="true">${icon}</span> ${title}<small>${sub}</small></h4><div class="btns">${html}</div></div>` : "";
-    return `<section class="involved" aria-label="מי ומה מעורב">
-      <h3>מי ומה מעורב במעבר</h3>
+    const gc = graphCodes(s), cnt = [[s.ents.length, "ישויות מידע"], [comps.length, "רכיבים"], [engs.length, "מנועים וסוכנים"], [s.tools.length, "כלים"], [s.roles.length, "בעלי תפקידים"], [gc.length, "פריטי פיילוט"]]
+      .filter(([n]) => n).map(([n, t]) => `${n} ${t}`).join(" · ");
+    let open = false; try { open = localStorage.getItem("lp-involved") === "1"; } catch (e) {}
+    return `<details class="involved"${open ? " open" : ""}>
+      <summary><span class="sum-t">איך זה ממומש: מי ומה מעורב במעבר</span><span class="sum-c">${cnt}</span></summary>
       ${grp("g-ent", "▣", "ישויות מידע", "אפליקציית האונטולוגיה", s.ents.map(entBtn).join(""))}
       ${grp("g-comp", "⚙", "רכיבים", "מפת הכלים", comps.map(etBtn).join(""))}
       ${grp("g-eng", "⚙", "מנועים וסוכני AI", "מפת הכלים", engs.map(etBtn).join(""))}
       ${grp("g-tool", "🧰", "כלי מדף וצד שלישי", "מפת הכלים", s.tools.map(etBtn).join(""))}
       ${grp("g-role", "👤", "בעלי תפקידים", "אתר הפעולות האנושיות", s.roles.map(roleBtn).join(""))}
-      ${grp("g-graph", "◉", "פריטי הפיילוט בגרף", "גרף הפיילוט", graphCodes(s).map((c) => `<a class="lp-btn lp-gr${GR[c].exact ? "" : " rel"}" href="${LK.graph}#node=${encodeURIComponent(GR[c].node)}" target="_blank" rel="noopener" title="${esc(GR[c].exact ? "בגרף הפיילוט: " + GR[c].he : GR[c].he)}">${c}${GR[c].exact ? "" : " → " + GR[c].node} ↗</a>`).join(""))}
+      ${grp("g-graph", "◉", "פריטי הפיילוט בגרף", "גרף הפיילוט", gc.map((c) => `<a class="lp-btn lp-gr${GR[c].exact ? "" : " rel"}" href="${LK.graph}#node=${encodeURIComponent(GR[c].node)}" target="_blank" rel="noopener" title="${esc(GR[c].exact ? "בגרף הפיילוט: " + GR[c].he : GR[c].he)}">${c}${GR[c].exact ? "" : " → " + GR[c].node} ↗</a>`).join(""))}
       <p class="note">השיוך של ישויות, מנועים, כלים ובעלי תפקידים לכל מעבר נגזר מאתרי MRFPS. מושגים בטקסט מסומנים בקו מנוקד ומקשרים למילון המושגים. מזהי הפיילוט (כמו CL‑04 או RR‑07) מסומנים בקו ירוק ופותחים את הצומת בגרף הפיילוט.</p>
-    </section>`;
+    </details>`;
   }
 
   const perfHTML = (pf) => {
@@ -93,13 +96,13 @@
 
   function stageHTML(s, i) {
     const d = parse(s.md);
-    let body = "", firstP = true, ti = 0;
+    let body = "", firstP = true, ti = 0, placed = false;
     const PF = (window.LP_PERF || {})[s.id] || [];
     d.blocks.forEach((b) => {
       if (b.t === "h") {
         const ex = /דוגמה|איך זה נראה/.test(b.text);
         body += `<h3 class="${ex ? "ex-h" : ""}">${ex ? '<span class="tag">פיילוט</span> ' : ""}${inline(plain(b.text))}</h3>`;
-      } else if (b.t === "p") { body += `<p class="${firstP ? "lead" : ""}">${inline(b.text)}</p>`; firstP = false; }
+      } else if (b.t === "p") { body += `<p class="${firstP ? "lead" : ""}">${inline(b.text)}</p>`; if (firstP) { body += involved(s); placed = true; } firstP = false; }
       else if (b.t === "callout") body += `<div class="callout"><span class="ic" aria-hidden="true">✔</span><p>${inline(b.text)}</p></div>`;
       else if (b.t === "list") body += `<ul class="ex-list">${b.items.map((x) => `<li>${inline(x)}</li>`).join("")}</ul>`;
       else if (b.t === "table") {
@@ -114,8 +117,7 @@
         <h2>${inline(d.title)}</h2>
         <a class="src" href="${s.doc}" target="_blank" rel="noopener">המסמך המקורי ↗</a>
       </header>
-      ${involved(s)}
-      <div class="content">${body}</div>
+      <div class="content">${placed ? body : involved(s) + body}</div>
       <nav class="pn" aria-label="מעבר בין שלבים">
         ${prev ? `<a href="#/${prev.id}">→ המעבר הקודם: ${prev.short}</a>` : "<span></span>"}
         ${next ? `<a href="#/${next.id}">המעבר הבא: ${next.short} ←</a>` : "<span></span>"}
@@ -163,5 +165,10 @@
   $("#diagram").innerHTML = diagram();
   $(".tabs").innerHTML = S.map((s) => `<a href="#/${s.id}" data-id="${s.id}"><b>${s.short}</b><span>${esc(LY[s.to[s.to.length - 1]])}</span></a>`).join("");
   window.addEventListener("hashchange", render);
+  /* זוכרים אם המשתמש פתח או סגר את "מי ומה מעורב" */
+  document.addEventListener("toggle", (e) => {
+    if (!e.target.classList || !e.target.classList.contains("involved")) return;
+    try { localStorage.setItem("lp-involved", e.target.open ? "1" : "0"); } catch (err) {}
+  }, true);
   render();
 })();
